@@ -1,0 +1,9 @@
+# design-check build output: Chrome profiles (cookies, cache), check reports, screenshots
+.taste-skill/
+shots/
+
+# kit sample photographs and demo images the page never loads
+assets/photos/
+assets/layout/img/
+assets/objects/photo-kit/photos/
+**/_demo/
