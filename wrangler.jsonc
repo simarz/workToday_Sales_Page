@@ -1,0 +1,9 @@
+{
+  "name": "worktoday-sales-page",
+  "compatibility_date": "2025-11-01",
+  "assets": { "directory": "." },
+  "routes": [
+    { "pattern": "worktoday.work", "custom_domain": true },
+    { "pattern": "www.worktoday.work", "custom_domain": true }
+  ]
+}
