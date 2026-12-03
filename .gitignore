@@ -7,3 +7,6 @@ assets/photos/
 assets/layout/img/
 assets/objects/photo-kit/photos/
 **/_demo/
+
+# wrangler local dev cache
+.wrangler/
