@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>workToday: job application autofill for students</title>
-<meta name="description" content="A Chrome extension (Firefox coming soon) that fills Workday, Greenhouse, Lever and 30 more application systems from your resume, free.">
+<title>workToday | Free job application autofill for Chrome and Firefox</title>
+<meta name="description" content="Autofill unlimited job applications on Workday, Greenhouse, Lever and more. Track submissions in your browser. No workToday account or API key required.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="workToday: job application autofill for students">
-<meta property="og:description" content="Fill Workday, Greenhouse, Lever and 30 more application systems from your resume.">
+<meta property="og:title" content="workToday | Free job application autofill for Chrome and Firefox">
+<meta property="og:description" content="Save your profile once. Autofill applications and track what you submit for free on Chrome and Firefox.">
 <meta property="og:image" content="https://worktoday.work/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The workToday dashboard shows a sample application waiting for submission confirmation.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
@@ -54,13 +57,6 @@
   --p-inv-accent: #2563eb; --p-inv-accent-ink: #ffffff; --p-inv-action: #2563eb; --p-inv-action-ink: #ffffff;
 }
 </style>
-<link rel="stylesheet" href="assets/ui/base.css">
-<link rel="stylesheet" href="assets/ui/window/fragment.css">
-<link rel="stylesheet" href="assets/ui/doc/fragment.css">
-<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
-<link rel="stylesheet" href="assets/ui/notify/fragment.css">
-<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
-<link rel="stylesheet" href="assets/diagrams/diagram.css">
 <link rel="stylesheet" href="assets/moments/counter-rolls/moment.css">
 <script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
@@ -71,93 +67,100 @@
 <link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
 <!-- page CSS: only what sits inside a visual, and one --p-h per card group -->
 <style>
-  /* the application form in the hero frame: the extension's own subject, drawn as live HTML */
-  .wt-form { width: 600px; padding: 22px 24px; display: grid; gap: 12px; font: 400 13px/1.4 var(--font-text); color: var(--u-ink); }
-  .wt-form__job { font-size: 12px; color: var(--u-muted); }
-  .wt-form__title { font: 500 20px/1.2 var(--font-text); letter-spacing: -0.01em; }
-  .wt-field { display: grid; gap: 4px; }
-  .wt-field > span:first-child { font-weight: 500; font-size: 12px; }
-  .wt-input { min-height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--u-border); border-radius: 6px; background: var(--u-bg); }
-  .wt-input img { width: 16px; height: 16px; }
-  .wt-input.is-ai { box-shadow: 0 0 0 2px #2563eb; border-color: transparent; }
-  .wt-input.is-you { box-shadow: 0 0 0 2px #d98a1f; border-color: transparent; min-height: 52px; }
-  .hero__media .ly-float { width: 300px; }
-  .wt-banner__line { font-size: var(--t-small); color: var(--ink); }
-  .wt-banner__acts { display: flex; gap: var(--s-3); align-items: center; font-size: var(--t-small); }
-  .wt-banner__btn { padding: 4px 12px; border-radius: 6px; background: var(--action); color: var(--action-ink); font-weight: 500; }
-  @media (max-width: 1023px) { .hero__media .ly-float { display: none; } }
-  /* app-frame (sections-library.md, app-frame) */
-  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
-  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
-  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
-  .app > .app__pane > .ui-panel, .app > .app__pane > .ui-doc { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
-  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
-  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
-  @media (max-width: 1023px) {
-    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-    .app > .app__pane--list { max-height: 252px; }
-    .app > .app__pane--list::after { display: none; }
-    .app .ui-win__side { display: none; }
-    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
-    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  /* Firefox captures of workToday 1.1.4 using fictional records. */
+  main > .hero.hero--split { height: auto; min-height: min(100svh, 940px); display: grid; }
+  main > .hero.hero--split > .wrap { height: auto; }
+  .hero--split .hero__media.wt-demo {
+    display: grid; place-items: center; height: auto; flex: auto;
+    padding: clamp(16px, 3vw, 52px); min-height: 0;
   }
-  @media (max-width: 639px) {
-    .app.ui { grid-template-rows: minmax(0, 1fr); }
-    .app > .app__pane--list { display: none; }
-    .app > .app__pane + .app__pane { border-top: 0; }
+  .wt-form { position: relative; width: min(100%, 460px); background: var(--surface); border-radius: 15px; overflow: hidden; box-shadow: 0 14px 44px #17191833; }
+  .wt-options { display: flex; padding: 4px; margin: 12px; background: var(--bg); border-radius: 10px; }
+  .wt-options label { position: relative; flex: 1; text-align: center; border-radius: 7px; padding: 12px 4px; cursor: pointer; font-size: 14px; font-weight: 500; }
+  .wt-options input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+  .wt-options label:has(:checked) { background: var(--surface); box-shadow: 0 1px 4px #0002; }
+  .wt-options label:has(:focus-visible) { outline: 2px solid var(--action); }
+  .wt-form:has(#before:checked) .after, .wt-form:has(#after:checked) .before { display: none; }
+  .shot, .shot picture, .shot img { display: block; width: 100%; height: auto; }
+  .shot { cursor: zoom-in; }
+  .shot:focus-visible { outline: 3px solid var(--action); outline-offset: -3px; }
+  .shot-note { color: var(--muted); font-size: var(--t-small); margin-top: var(--s-3); }
+  .shot-panel { padding: clamp(12px, 2vw, 30px); background: var(--bg); border-radius: var(--r-lg); }
+  .shot-panel img, #questions .shot img, #dashboard .shot img { border-radius: 10px; box-shadow: 0 1px 4px #17222218, 0 10px 26px #17222210; }
+  #features .shot-panel { margin-top: auto; display: grid; align-items: center; min-height: clamp(230px, 27vw, 420px); }
+  #dashboard figure { margin: var(--s-6) 0 0; }
+  #questions figure { margin: var(--s-5) 0 0; }
+  @media (max-width: 639px) { #features .shot-panel { min-height: 0; } }
+  /* Allow the expanded product copy to set each section's height. */
+  main > :is(#questions, #features, #pricing, #compare, #numbers), footer#contact {
+    height: auto; min-height: 0; padding-block: clamp(56px, 7vw, 112px);
   }
+  main > :is(#questions, #features, #pricing, #compare, #numbers) > .wrap, footer#contact > .wrap {
+    height: auto; grid-template-rows: auto; row-gap: clamp(32px, 4vw, 72px);
+  }
+  #features .group > .grid { margin-top: var(--s-6); }
+  #dashboard { height: auto; min-height: 0; padding-block: clamp(56px, 7vw, 112px); }
+  #dashboard > .wrap { height: auto; }
+  @media (min-width: 1024px) { #questions .stack-4 { align-self: start; position: sticky; top: var(--padt); } }
   /* the figures: the number left, its line right, a rule closing each row */
   #numbers .rows > li { grid-template-columns: 180px minmax(0, 1fr); align-items: baseline; padding-block: var(--s-6); }
   #numbers .rows > li:first-child { padding-top: 0; }
   #numbers .rows > li > .t-stat { grid-column: 1; grid-row: 1; }
   #numbers .rows > li > p:last-child { grid-column: 2; grid-row: 1; }
-  #pricing .card--plan { align-self: start; }
-  @media (min-width: 1024px) { #pricing .card--plan { min-height: 560px; } }
-  /* Premium is not on sale yet: its button reads as switched off */
-  .btn:disabled { opacity: .45; cursor: not-allowed; }
-  /* a profile field that is done is kept, never struck out */
-  .ui-check.is-done .ui-check__label { text-decoration: none; }
-  #features .panel { --p-h: 336px; }
-  @media (min-width: 1024px) and (max-width: 1279px) { #features .panel { --p-h: 312px; } }
-  @media (max-width: 639px) { #features .stage { --fade-h: 40px; } }
-  /* the teal ink is light for card text at 84%: card lines in the full ink (7:1) */
+  #compare, #pricing { scroll-margin-top: var(--nav); }
+  #pricing .tab { scroll-margin-top: calc(var(--nav) + 8rem); }
+  .compare-table { width: 100%; table-layout: fixed; border-spacing: 0; text-align: left; line-height: 1.5; }
+  .compare-table :is(th, td) { padding: clamp(14px, 1.7vw, 26px); border-bottom: 1px solid var(--line); vertical-align: top; }
+  .compare-table th { font-weight: 500; }
+  .compare-table thead th { font-size: var(--t-lead); }
+  .compare-table th:first-child { width: 19%; padding-left: 0; }
+  .compare-table tr > :nth-child(2) { background: color-mix(in srgb, var(--action) 8%, var(--bg)); }
+  .compare-table thead th:nth-child(2) { border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  .compare-sources { display: flex; flex-wrap: wrap; gap: .65em 1.4em; font-size: var(--t-small); color: var(--muted); }
+  .compare-sources a { text-decoration: underline; text-underline-offset: 3px; }
+  #pricing .tab { min-height: 46px; padding-inline: clamp(10px, 1.6vw, 24px); }
+  #pricing [role="tabpanel"] { display: grid; align-content: start; gap: var(--s-5); }
+  #pricing [role="tabpanel"] h3 { font-size: var(--t-lead); font-weight: 500; }
+  @media (max-width: 799px) {
+    .compare-table, .compare-table tbody, .compare-table tr { display: block; }
+    .compare-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .compare-table tbody th:first-child { display: block; width: auto; font-size: var(--t-lead); padding-top: 26px; }
+    .compare-table td { display: grid; grid-template-columns: 5.4rem 1fr; gap: 12px; padding-inline: 10px; }
+    .compare-table td::before { content: attr(data-brand); font-weight: 500; }
+  }
+  @media (min-width: 1024px) and (max-width: 1339px) {
+    .nav--centre .nav__bar { grid-template-columns: auto 1fr auto; gap: 16px; }
+    .nav--centre .nav__links { justify-self: center; }
+    .nav--centre .nav__link { padding-inline: 8px; }
+    .theme-toggle { margin-right: 0; }
+  }
+  .hero__text .wt-sites { font-size: var(--t-small); margin-top: var(--s-2); color: var(--muted); }
+  .wt-sites a { text-decoration: underline; text-underline-offset: 3px; }
+  #install, #sites { scroll-margin-top: 30vh; }
+  .btn img { flex: none; }
+  .btn--primary img { background: white; border-radius: 50%; }
+  .actionbar .btn { padding-inline: 6px; }
+  #contact .install-links { gap: 12px; }
+  @media (max-width: 639px) { #contact .install-links { width: 100%; } }
   .card > p { color: var(--ink); }
-  #loop .frame--split { --ratio: 100%; }
   /* the close's name, hand-set so its ascenders sit inside the line box */
   #contact .close__word { line-height: 1.05; font-size: clamp(56px, 15.5vw, 208px); }
   @media (max-width: 639px) { #contact .close__word { font-size: 16vw; } }
-  /* two halves of one row: separate rows give a phone its two screens (.g2m); from 1024 they share the row */
+  /* Stack the FAQ columns below desktop widths. */
   @media (min-width: 1024px) {
-    :is(#pricing, #questions) > .wrap--pair { display: grid; grid-template-rows: auto; }
-    :is(#pricing, #questions) > .wrap--pair > .grid { grid-area: 1 / 1; }
+    #questions > .wrap--pair { display: grid; grid-template-rows: auto; }
+    #questions > .wrap--pair > .grid { grid-area: 1 / 1; }
     .wrap--pair > .grid + .grid { pointer-events: none; }
     .wrap--pair > .grid + .grid > * { pointer-events: auto; }
   }
   @media (max-width: 639px) {
     #numbers .rows > li { display: block; padding-block: var(--s-4); }
-    #loop .frame--split { --ratio: 64%; }
-    #features .panel { --p-h: 168px; }
   }
   .theme-toggle { display: inline-grid; place-items: center; width: 44px; height: 44px; margin-right: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-btn); background: transparent; color: var(--ink); cursor: pointer; }
   .theme-toggle:hover { border-color: var(--line-strong); }
-  .plan-apps { display: flex; gap: var(--s-3); align-items: center; }
-  .plan-apps img { width: 28px; height: 28px; }
-  /* the toolbar popup beside the questions */
-  #questions .frame { --ratio: 72%; margin-top: var(--s-5); }
-  .wt-popup { width: 300px; padding: 16px; display: grid; gap: 10px; font: 400 13px/1.4 var(--font-text); color: var(--u-ink); }
-  .wt-popup__head { display: flex; justify-content: space-between; font-weight: 500; font-size: 14px; }
-  .wt-popup__stats { color: var(--u-muted); font-size: 12px; }
-  .wt-popup__btn { display: block; padding: 9px 12px; border-radius: 8px; text-align: center; font-weight: 500; border: 1px solid var(--u-border); }
-  .wt-popup__btn.is-main { background: var(--u-ink); color: var(--u-bg); border-color: var(--u-ink); }
 </style>
 </head>
 <body>
-<!-- type: software
-     deal: hero split, nav nav-centre (nav-cards dealt; no photographs, so dealt again per sections.md 2), close close-word,
-           footer footer-dark, rhythm dark-band, buttons tonal, mark wordmark, ground sand, palette the extension's own (extension/src/ui/page.css, via start.mjs brand), type geist
-     effect: gradient-mesh in the hero frame; card ground painterly-landscape (features group, still)
-     moments: counter-rolls in #numbers -->
-
 <header class="nav nav--centre">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
@@ -170,25 +173,25 @@
           <div class="wrap grid">
             <div class="menu-col span-3">
               <p class="t-label">Free</p>
-              <a href="#features">Auto-fill<span>Your resume into any form</span></a>
-              <a href="#dashboard">Essay drafts<span>Written from the job posting</span></a>
-              <a href="#dashboard">Application log<span>Every job, with its link</span></a>
+              <a href="#features">Auto-fill<span>Fill forms from your profile</span></a>
+              <a href="#features">Resumes<span>Choose a version for each job</span></a>
+              <a href="#dashboard">Application log<span>Track confirmed submissions</span></a>
             </div>
             <div class="menu-col span-3">
-              <p class="t-label">Premium</p>
-              <a href="#loop">Job loop<span>Works down a whole board</span></a>
-              <a href="#pricing">Resume versions<span>Pick one per application</span></a>
+              <p class="t-label">Coming soon</p>
+              <a href="#loop">Job Loop<span>Review a batch of applications</span></a>
+              <a href="#loop">Multiple profiles<span>Keep different roles separate</span></a>
             </div>
           </div>
         </div>
       </div>
-      <div class="nav__item"><a class="nav__link" href="#loop">Job loop</a></div>
-      <div class="nav__item"><a class="nav__link" href="#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="#compare">Compare</a></div>
+      <div class="nav__item"><a class="nav__link" href="#loop">Coming soon</a></div>
       <div class="nav__item"><a class="nav__link" href="#questions">Questions</a></div>
     </nav>
     <div class="nav__actions">
       <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 2a7 7 0 0 1 0 14z" fill="currentColor"/></svg></button>
-      <a class="btn btn--primary" href="https://chromewebstore.google.com/detail/job-application-filler/pdcpciokkehhaalnlnljjfejcccpkppg">Get the free extension</a>
+      <a class="btn btn--primary" href="#install">Get workToday free</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -200,29 +203,37 @@
   <section class="hero hero--split" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
-        <h1 id="hero-h">Job application autofill for students</h1>
-        <p class="hero__lead">Press Auto-fill and workToday types your resume into the form, attaches the file and drafts the essay boxes. Works on Workday, Greenhouse, Lever and 30 more systems.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="https://chromewebstore.google.com/detail/job-application-filler/pdcpciokkehhaalnlnljjfejcccpkppg">Get the free extension<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#pricing">See the pricing</a></div>
+        <h1 id="hero-h">Apply to more jobs. Fill out fewer forms.</h1>
+        <p class="hero__lead">Save your profile in your browser. workToday fills out job applications, attaches your resume and remembers your answers.</p>
+        <div class="btn-row" id="install">
+          <a class="btn btn--primary" href="https://chromewebstore.google.com/detail/job-application-filler/pdcpciokkehhaalnlnljjfejcccpkppg"><img src="assets/icons/google-chrome.svg" width="20" height="20" alt="">Add to Chrome</a>
+          <a class="btn btn--secondary" href="https://addons.mozilla.org/en-US/firefox/addon/worktoday/"><img src="assets/icons/firefox.svg" width="20" height="20" alt="">Get for Firefox</a>
+        </div>
+        <p class="t-small">Unlimited free autofill. No account or API key required.</p>
+        <p class="wt-sites">Works on Workday, Greenhouse, Lever and <a href="#sites">other sites</a>.</p>
       </div>
-      <div class="hero__media frame span-6 start-7" data-fx="gradient-mesh" data-fx-seed="41" role="img" aria-label="An internship application filled by workToday: name, school and resume filled, one answer from Gemini outlined blue, the essay box left for you">
-        <div class="stage stage--fade-b"><div class="at-corner" style="--ax:56px;--ay:48px">
-          <div class="ui ui-panel wt-form" aria-hidden="true">
-            <div class="wt-form__job">Contoso · Austin, TX · Greenhouse</div>
-            <div class="wt-form__title">Software Engineering Intern, Summer 2027</div>
-            <div class="wt-field"><span>First name</span><span class="wt-input">Gursimar</span></div>
-            <div class="wt-field"><span>Last name</span><span class="wt-input">Gill</span></div>
-            <div class="wt-field"><span>School</span><span class="wt-input">Stony Brook University</span></div>
-            <div class="wt-field"><span>Graduation date</span><span class="wt-input">May 2028</span></div>
-            <div class="wt-field"><span>Resume</span><span class="wt-input"><img data-icon="pdf" src="assets/icons/pdf.svg" alt="">Gursimar_Gill_Resume.pdf</span></div>
-            <div class="wt-field"><span>How did you hear about us?</span><span class="wt-input is-ai">Handshake</span></div>
-            <div class="wt-field"><span>Why do you want to join Contoso?</span><span class="wt-input is-you"></span></div>
-            <div class="wt-field"><span>Are you authorized to work in the US?</span><span class="wt-input">Yes</span></div>
+      <div class="hero__media frame span-6 start-7 wt-demo" data-fx="gradient-mesh" data-fx-seed="41">
+        <div class="wt-form">
+          <div class="wt-options" role="radiogroup" aria-label="Compare the sample application">
+            <label><input type="radio" name="example" id="before">Before</label>
+            <label><input type="radio" name="example" id="after" checked>After autofill</label>
           </div>
-        </div></div>
-        <div class="ly-float" aria-hidden="true">
-          <div class="ly-float__row"><span class="ly-live">workToday</span><span>Step 1 of 4</span></div>
-          <div class="ly-float__title">Filled 9 fields. 1 needs you.</div>
-          <div class="wt-banner__acts"><span class="wt-banner__btn">Auto-fill</span><span>Dashboard</span></div>
+          <div class="before">
+            <a class="shot" href="assets/screens/before-light.png" target="_blank" rel="noopener">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="assets/screens/before-dark.png">
+                <img src="assets/screens/before-light.png" width="825" height="946" alt="Empty sample application for Data Analyst at Juniper Bay" loading="eager">
+              </picture>
+            </a>
+          </div>
+          <div class="after">
+            <a class="shot" href="assets/screens/filled-light.png" target="_blank" rel="noopener">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="assets/screens/filled-dark.png">
+                <img src="assets/screens/filled-light.png" width="825" height="946" alt="Sample application with Gursimar Gill’s contact details filled by workToday and a resume attached" loading="eager">
+              </picture>
+            </a>
+          </div>
         </div>
       </div>
     </div></div>
@@ -231,66 +242,21 @@
   <section class="section" id="dashboard" aria-labelledby="dashboard-h">
     <div class="wrap">
       <div class="grid">
-        <h2 id="dashboard-h" class="span-5">Every application logged, every essay drafted</h2>
+        <h2 id="dashboard-h" class="span-5">Know where every application stands</h2>
         <div class="span-6 start-7 stack-4">
-          <p>Each job you fill lands in the log with its date, link and location. Essay boxes get a Gemini draft written from your resume and the posting, for you to edit.</p>
-          <a class="link" href="#questions">See what Gemini receives</a>
+          <p>Autofill adds the job to your log as “Not submitted.” When workToday detects a confirmation, it updates the status to “Applied.” If you already sent it, choose “Mark sent.”</p>
+          <a class="link" href="#features">Explore the features</a>
         </div>
       </div>
-      <div class="ui app fill" role="img" aria-label="The workToday dashboard: the application log beside an essay draft for Contoso that quotes the job posting" data-ui-pause-host>
-        <div class="app__pane app__pane--list">
-          <div class="ui ui-panel ui-win" data-ui="window" data-open="Queued" data-work="Filling" data-done="Filled">
-            <div class="ui-win__bar">
-              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="ui-win__crumb">workToday <i>/</i> <b>Applications</b></span>
-              <span class="ui-spacer"></span>
-              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
-            </div>
-            <div class="ui-win__body">
-              <nav class="ui-win__side" aria-hidden="true">
-                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>Log<em>41</em></span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>This week<em>12</em></span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Answers<em>9</em></span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>Profile</span>
-                <span class="ui-win__label">Views</span>
-                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Internships</span>
-                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Remote</span>
-              </nav>
-              <div class="ui-win__main">
-                <div class="ui-win__cols" aria-hidden="true"><span>Company</span><span>Job</span><span>Status</span><span>Date</span></div>
-                <ul class="ui-win__rows">
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">CO</span><span class="ui-win__who">Contoso</span><span class="ui-win__sub">Software Engineering Intern · Greenhouse</span><span class="ui-win__st is-you" data-st>Needs you</span><span class="ui-win__age">Nov 30</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">FA</span><span class="ui-win__who">Fabrikam</span><span class="ui-win__sub">Backend Intern · Lever</span><span class="ui-win__st is-done" data-st>Filled</span><span class="ui-win__age">Nov 30</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">TS</span><span class="ui-win__who">Tailspin</span><span class="ui-win__sub">Data Analyst Intern · Ashby</span><span class="ui-win__st is-done" data-st>Filled</span><span class="ui-win__age">Nov 29</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">LW</span><span class="ui-win__who">Litware</span><span class="ui-win__sub">Full Stack Intern · Workday</span><span class="ui-win__st is-done" data-st>Filled</span><span class="ui-win__age">Nov 29</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">AW</span><span class="ui-win__who">AdventureWorks</span><span class="ui-win__sub">Software Engineer I · SmartRecruiters</span><span class="ui-win__st is-done" data-st>Filled</span><span class="ui-win__age">Nov 28</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">CL</span><span class="ui-win__who">Clearwater</span><span class="ui-win__sub">IT Support Intern · iCIMS</span><span class="ui-win__st is-done" data-st>Filled</span><span class="ui-win__age">Nov 27</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">WW</span><span class="ui-win__who">Wide World</span><span class="ui-win__sub">QA Intern · Dayforce</span><span class="ui-win__st is-done" data-st>Filled</span><span class="ui-win__age">Nov 26</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">PR</span><span class="ui-win__who">Proseware</span><span class="ui-win__sub">Product Intern · Workday</span><span class="ui-win__st is-done" data-st>Filled</span><span class="ui-win__age">Nov 25</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">WI</span><span class="ui-win__who">Wingtip</span><span class="ui-win__sub">Cloud Intern · Oracle Recruiting</span><span class="ui-win__st is-done" data-st>Filled</span><span class="ui-win__age">Nov 24</span></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="app__pane app__pane--open" data-ui-loop>
-          <div class="ui ui-doc" data-ui="doc">
-            <article class="ui-doc__page">
-              <div class="ui-doc__label">Essay draft · Contoso · edit before you submit</div>
-              <div class="ui-doc__title">Why do you want to join Contoso?</div>
-              <div class="ui-doc__text">I want to build the <mark class="ui-doc__mark is-on">internal tools your support team uses</mark> every day. Last spring I wrote a triage script for my university's IT help desk that sorted incoming tickets by topic.</div>
-              <div class="ui-doc__text">That project taught me to talk to the people who use a tool before changing it. I <mark class="ui-doc__mark" data-kind="From your resume" data-msg="Help-desk triage script, under Projects." data-where="Gursimar_Gill_Resume.pdf">sat with four help-desk staff</mark> for a week before writing a line of code.</div>
-              <div class="ui-doc__text">Contoso's interns ship to real users in their first month, and that is the summer I am looking for.</div>
-              <div class="ui-doc__text">I would bring Python, SQL and a habit of asking why a ticket was opened in the first place.</div>
-            </article>
-            <aside class="ui-doc__note ui-panel is-on" aria-live="polite">
-              <div class="ui-doc__kind"><span class="ui-doc__dot"></span><span data-doc-kind>From the posting</span></div>
-              <div class="ui-doc__msg" data-doc-msg>The role builds internal tools for Contoso's support team.</div>
-              <div class="ui-doc__where" data-doc-where>Job description, Contoso careers page</div>
-            </aside>
-          </div>
-        </div>
-      </div>
+      <figure>
+        <a class="shot" href="assets/screens/dashboard-light.png" target="_blank" rel="noopener">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="assets/screens/dashboard-dark.png">
+                <img src="assets/screens/dashboard-light.png" width="1860" height="1119" alt="Application dashboard showing one unconfirmed application, seven logged applications and three saved answers" loading="lazy">
+              </picture>
+            </a>
+        <figcaption class="shot-note">workToday 1.1.4 on Firefox with sample data. Select any screenshot to view it full size.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -298,14 +264,14 @@
     <div class="wrap">
       <div class="grid">
         <div class="span-5 stack-4">
-          <h2 id="numbers-h">workToday in 4 figures</h2>
-          <p>Every figure comes from what the extension does today.</p>
+          <h2 id="numbers-h">One profile for your job search</h2>
+          <p>Enter your details once, then press Auto-fill on an application. Review highlighted fields before submitting.</p>
         </div>
         <ul class="rows span-6 start-7" data-moment="counter-rolls">
-          <li><p class="t-stat">33</p><p>application systems it fills by name, from Workday and Greenhouse to Tesla's own form</p></li>
-          <li><p class="t-stat">25</p><p>jobs the job loop works through in a run before it pauses for you</p></li>
-          <li><p class="t-stat">5</p><p>outcomes the loop reports for each job: sent, filled, needs you, already applied or no form</p></li>
-          <li><p class="t-stat">3</p><p>resume formats it reads into your profile: PDF, Word and plain text</p></li>
+          <li><p class="t-stat">30+</p><p>application systems, including Workday, Greenhouse, Lever, iCIMS and Ashby</p></li>
+          <li><p class="t-stat">∞</p><p>applications you can fill for free, with no daily limit</p></li>
+          <li><p class="t-stat">0</p><p>workToday accounts required. Your profile and application history stay in your browser.</p></li>
+          <li><p class="t-stat">2</p><p>browsers supported, Chrome and Firefox</p></li>
         </ul>
       </div>
     </div>
@@ -315,180 +281,143 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head">
-          <h2 id="features-h">One profile fills every job application. <span class="muted">You check it once.</span></h2>
+          <h2 id="features-h">Set up your profile once. <span class="muted">Review each application.</span></h2>
         </div>
         <div class="grid">
           <article class="card card--row card--open span-6 m-nolift">
-            <h3>Reads your resume into one job profile</h3>
-            <p>Gemini reads your PDF into contact details, schools, jobs and projects. You review each field and save.</p>
-            <div class="panel" data-fx="painterly-landscape" data-fx-seed="21" data-fx-palette='{"bg":"#dde5ed","surface":"#e8eef4","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"drift":0}'>
-              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:40px;--ay-sm:24px" data-ui-loop>
-                <div class="ui ui-panel ui-checks" data-ui="checklist">
-                  <div class="ui-checks__head">
-                    <div class="ui-title">Profile from Gursimar_Gill_Resume.pdf</div>
-                    <span class="ui-spacer"></span>
-                    <div class="ui-meta" data-checks-count>4 of 5</div>
-                  </div>
-                  <div class="ui-checks__bar"><i data-checks-bar style="--k:0.8"></i></div>
-                  <ul class="ui-checks__list">
-                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Contact details</span></li>
-                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Education, 1 school</span></li>
-                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Work history, 2 jobs</span></li>
-                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Projects, 3 found</span></li>
-                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Work authorization, entered by you</span></li>
-                  </ul>
-                </div>
-              </div></div>
+            <h3>Review your profile</h3>
+            <p>Save your contact details, education and work history once. You decide what to enter for work authorization and salary.</p>
+            <div class="shot-panel">
+              <a class="shot" href="assets/screens/profile-light.png" target="_blank" rel="noopener">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="assets/screens/profile-dark.png">
+                <img src="assets/screens/profile-light.png" width="1395" height="900" alt="Gursimar Gill’s contact details in the workToday profile editor" loading="lazy">
+              </picture>
+            </a>
             </div>
           </article>
           <article class="card card--row card--open span-6 m-nolift">
-            <h3>Reuses your answers on the next application</h3>
-            <p>A question it could not fill is highlighted. Your answer is saved and used the next time a form asks.</p>
-            <div class="panel" data-fx="painterly-landscape" data-fx-seed="22" data-fx-palette='{"bg":"#d9ccb7","surface":"#e9e0d2","ink":"#2a2622","accent":"#a8794a"}' data-fx-params='{"drift":0}'>
-              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:32px;--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)">
-                <div class="ui ui-notify" data-ui="notify">
-                  <ul class="ui-notify__list" data-notify-list>
-                    <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Saved answer used<time>now</time></span><span class="ui-note__body">Willing to relocate? Yes, within Texas</span></span></li>
-                    <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Gemini picked an option<time>1m</time></span><span class="ui-note__body">How did you hear about us? Handshake</span></span></li>
-                    <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">1 field needs you<time>3m</time></span><span class="ui-note__body">Earliest start date, Litware</span></span></li>
-                  </ul>
-                </div>
-              </div></div>
+            <h3>Choose a resume for each role</h3>
+            <p>Store multiple resumes, preview them in your browser and choose which one to attach. Use PDF, DOCX or plain text.</p>
+            <div class="shot-panel">
+              <a class="shot" href="assets/screens/resumes-light.png" target="_blank" rel="noopener">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="assets/screens/resumes-dark.png">
+                <img src="assets/screens/resumes-light.png" width="1041" height="594" alt="Gursimar Gill’s saved resumes in text and Word formats, each with View and Remove controls" loading="lazy">
+              </picture>
+            </a>
             </div>
           </article>
         </div>
       </div>
       <div class="grid">
-        <article class="card card--row card--open span-6 m-nolift">
-          <h3>Keeps application data in the extension</h3>
-          <p>Your profile, log and saved answers stay in the extension. Lock the stored passwords with a passphrase.</p>
-          <div class="panel" data-fx="painterly-landscape" data-fx-seed="23" data-fx-palette='{"bg":"#dfe5da","surface":"#e9eee5","ink":"#262d24","accent":"#6c8e63"}' data-fx-params='{"drift":0}'>
-            <div class="stage stage--fade-b"><div class="at-right to-edge" style="--ax:32px;--ay:56px">
-              <div class="ui ui-panel ui-toggles" data-ui="toggles">
-                <div class="ui-head">
-                  <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
-                  <div class="ui-title">Settings</div>
-                  <span class="ui-spacer"></span>
-                  <div class="ui-meta" data-tg-count>3 of 4 on</div>
-                </div>
-                <ul class="ui-toggles__list">
-                  <li class="ui-tg">
-                    <span class="ui-tg__text"><span class="ui-tg__label">Lock your saved secrets</span><span class="ui-tg__sub">Encrypts passwords and the Gemini key</span></span>
-                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Lock your saved secrets" tabindex="-1"><i></i></button>
-                  </li>
-                  <li class="ui-tg">
-                    <span class="ui-tg__text"><span class="ui-tg__label">Allow on all sites</span><span class="ui-tg__sub">Shows the banner on any careers page</span></span>
-                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Allow on all sites" tabindex="-1"><i></i></button>
-                  </li>
-                  <li class="ui-tg">
-                    <span class="ui-tg__text"><span class="ui-tg__label">Submit applications for me</span><span class="ui-tg__sub">Job loop only; off until you turn it on</span></span>
-                    <button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Submit applications for me" tabindex="-1"><i></i></button>
-                  </li>
-                  <li class="ui-tg">
-                    <span class="ui-tg__text"><span class="ui-tg__label">Sync to Google Sheets</span><span class="ui-tg__sub">A row per application in your Drive</span></span>
-                    <button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Sync to Google Sheets" tabindex="-1"><i></i></button>
-                  </li>
-                </ul>
-              </div>
-            </div></div>
-          </div>
-        </article>
-        <article class="card card--row card--open span-6 m-nolift">
-          <h3>Works with Gemini, Sheets and Chrome</h3>
-          <p>Gemini runs under your own free key. Each application adds a row to a sheet in your Google Drive.</p>
-          <div class="panel" data-fx="painterly-landscape" data-fx-seed="24" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"drift":0}'>
-            <div class="dg" data-dg-still data-diagram='{"layout":"hub","alt":"workToday connects Gemini, Google Sheets, Chrome, Firefox (coming soon) and your PDF and Word resumes.","center":{"label":"workToday","icon":"ui:briefcase"},"spokes":[{"label":"Gemini","icon":"gemini"},{"label":"Google Sheets","icon":"google-sheets"},{"label":"Chrome","icon":"google-chrome"},{"label":"Firefox, soon","icon":"firefox"},{"label":"PDF resume","icon":"pdf"},{"label":"Word resume","icon":"docx"}]}'></div>
-          </div>
-        </article>
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Use AI when you want it</h3>
+            <p>Enter your profile by hand or connect a Gemini or Claude key for resume parsing and draft answers.</p>
+            <div class="shot-panel">
+              <a class="shot" href="assets/screens/ai-light.png" target="_blank" rel="noopener">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="assets/screens/ai-dark.png">
+                <img src="assets/screens/ai-light.png" width="1041" height="417" alt="Optional AI help in Settings with the API key field empty" loading="lazy">
+              </picture>
+            </a>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6 m-nolift">
+            <h3>Keep a private backup</h3>
+            <p>Export an encrypted file. When you move to a new browser, choose “Add to mine” to merge applications and saved answers.</p>
+            <div class="shot-panel">
+              <a class="shot" href="assets/screens/backup-light.png" target="_blank" rel="noopener">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="assets/screens/backup-dark.png">
+                <img src="assets/screens/backup-light.png" width="1041" height="569" alt="Backup settings including Export backup, Add to mine and Replace everything" loading="lazy">
+              </picture>
+            </a>
+            </div>
+          </article>
       </div>
     </div>
   </section>
 
-  <section class="section g2m" id="pricing" aria-labelledby="pricing-h">
-    <div class="wrap wrap--pair">
-      <div class="grid">
-        <div class="span-4 stack-4">
-          <h2 id="pricing-h">Pricing</h2>
-          <p>Both plans run in Chrome. Firefox is coming soon.</p>
-          <div class="plan-apps"><img data-icon="google-chrome" src="assets/icons/google-chrome.svg" alt="Chrome"><img data-icon="firefox" src="assets/icons/firefox.svg" alt="Firefox, coming soon"></div>
-          <a class="link" href="#questions">Read the questions</a>
-        </div>
-        <article class="card card--plan span-4 start-5">
-          <h3>Free</h3>
-          <p class="price"><span class="t-stat">$0</span><span class="t-small muted">forever</span></p>
-          <a class="btn btn--secondary" href="https://chromewebstore.google.com/detail/job-application-filler/pdcpciokkehhaalnlnljjfejcccpkppg">Get the free extension</a>
-          <ul class="checks">
-            <li>Auto-fill on 33 systems and any site</li>
-            <li>Gemini essay drafts</li>
-            <li>Application log and Sheets sync</li>
-            <li>Saved answers</li>
-            <li>One resume on every form</li>
-          </ul>
-        </article>
+  <section class="section" id="compare" aria-labelledby="compare-h">
+    <div class="wrap">
+      <div class="stack-4">
+        <h2 id="compare-h">How workToday compares</h2>
+        <p>Compare how workToday, Simplify and Teal help you prepare a resume, apply and keep track of jobs.</p>
       </div>
-      <div class="grid">
-        <article class="card card--plan is-featured span-4 start-9 m-nolift">
-          <h3>Premium</h3>
-          <p class="price"><span class="t-stat">$5</span><span class="t-small muted">a month</span><span class="badge">Coming soon</span></p>
-          <!-- Premium checkout: create a Stripe Payment Link (Stripe dashboard → Payment links, $5/month recurring),
-               then replace this button with <a class="btn btn--secondary" href="https://buy.stripe.com/YOUR_LINK">Get Premium</a>.
-               Stripe hosts the card form, so no card data or secret key ever touches this page. -->
-          <button class="btn btn--secondary" type="button" disabled aria-describedby="premium-note">Get Premium</button>
-          <ul class="checks">
-            <li>Everything in Free</li>
-            <li>The job loop on any job board</li>
-            <li>Several resume versions, one picked per job</li>
-          </ul>
-          <p class="t-small muted" id="premium-note">Checkout opens when Premium launches.</p>
-        </article>
+      <table class="compare-table" aria-labelledby="compare-h">
+        <thead>
+          <tr><th scope="col">Feature</th><th scope="col">workToday</th><th scope="col">Simplify</th><th scope="col">Teal</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Setup</th>
+            <td data-brand="workToday">Save a profile in your browser. No account or API key required.</td>
+            <td data-brand="Simplify">Sign up and build a Simplify profile for Copilot.</td>
+            <td data-brand="Teal">Sign in to save jobs to your Teal account.</td>
+          </tr>
+          <tr>
+            <th scope="row">Free tools</th>
+            <td data-brand="workToday">Unlimited autofill and a local application log.</td>
+            <td data-brand="Simplify">Copilot autofill on 100+ job sites and a job tracker.</td>
+            <td data-brand="Teal">Bookmark jobs from your browser and track unlimited opportunities.</td>
+          </tr>
+          <tr>
+            <th scope="row">Resumes</th>
+            <td data-brand="workToday">Keep several versions and choose which file to attach.</td>
+            <td data-brand="Simplify">Compare your resume with a job description and see a match score.</td>
+            <td data-brand="Teal">Find keywords and skills from a listing to tailor your resume.</td>
+          </tr>
+          <tr>
+            <th scope="row">Tracking</th>
+            <td data-brand="workToday">See which forms still need submission confirmation.</td>
+            <td data-brand="Simplify">Applications submitted with Copilot appear in your tracker.</td>
+            <td data-brand="Teal">Organize jobs by stage and use a checklist for each application.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="compare-sources">
+        <span>Product details checked December 2026</span>
+        <a href="https://addons.mozilla.org/en-US/firefox/addon/worktoday/">workToday on Firefox</a>
+        <a href="https://simplify.jobs/copilot">Simplify Copilot</a>
+        <a href="https://www.tealhq.com/tools/job-application-tracker">Teal Job Tracker</a>
+        <a href="https://www.tealhq.com/privacy-policy">Teal privacy policy</a>
       </div>
     </div>
   </section>
 
-  <section class="section ground-inverse" id="loop" aria-labelledby="loop-h">
+  <section class="section ground-inverse" id="pricing" aria-labelledby="pricing-h">
     <div class="wrap">
       <div class="grid">
         <div class="span-5 stack-4">
-          <p class="t-label">Premium</p>
-          <h2 id="loop-h">The job loop works down a whole job board</h2>
-          <p class="t-lead">Open jobright.ai or any board with Apply buttons and press Loop jobs on this board. Each job opens in its own tab and is filled step by step.</p>
-          <ul class="checks">
-            <li>Pauses after 25 jobs</li>
-            <li>Skips jobs already in your log</li>
-            <li>Stops before Submit unless you allow it</li>
-          </ul>
-          <a class="link" href="#pricing">Compare the plans</a>
+          <h2 id="pricing-h">What’s included</h2>
+          <div class="tabs" role="tablist" aria-label="Feature availability" data-link-tabs>
+            <button class="tab" role="tab" id="free-today" aria-controls="available" aria-selected="true">Free today</button>
+            <button class="tab" role="tab" id="loop" aria-controls="upcoming" aria-selected="false" tabindex="-1">Coming soon</button>
+          </div>
         </div>
-        <div class="frame frame--split span-6 start-7" data-fx="painterly-landscape" data-fx-seed="25" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' data-fx-params='{"drift":0}' role="img" aria-label="The job loop's queue: jobs from a board marked filled, filling, queued or needs you">
-          <div class="stage stage--fade-br"><div class="at-corner to-edge" style="--ax:56px;--ay:56px">
-            <div class="ui ui-panel ui-win" data-ui="window" data-ui-loop data-open="Queued" data-work="Filling" data-done="Filled">
-              <div class="ui-win__bar">
-                <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="ui-win__crumb">Job loop <i>/</i> <b>Run 1 of today</b></span>
-                <span class="ui-spacer"></span>
-                <span class="ui-win__search" aria-hidden="true"><span class="ui-win__ph">Stop loop</span></span>
-              </div>
-              <div class="ui-win__body">
-                <nav class="ui-win__side" aria-hidden="true">
-                  <span class="ui-win__nav is-on">This run<em>25</em></span>
-                  <span class="ui-win__nav">Filled<em>6</em></span>
-                  <span class="ui-win__nav">Needs you<em>1</em></span>
-                  <span class="ui-win__nav">Already applied<em>2</em></span>
-                </nav>
-                <div class="ui-win__main">
-                  <div class="ui-win__cols" aria-hidden="true"><span>Company</span><span>Job</span><span>Status</span><span>Tab</span></div>
-                  <ul class="ui-win__rows">
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">AL</span><span class="ui-win__who">Alpine Ski</span><span class="ui-win__sub">Marketing Intern · Workday</span><span class="ui-win__st is-done" data-st>Filled</span><span class="ui-win__age">7</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">BL</span><span class="ui-win__who">Blue Yonder</span><span class="ui-win__sub">Data Intern · Greenhouse</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">8</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">CO</span><span class="ui-win__who">Coho Winery</span><span class="ui-win__sub">Ops Analyst Intern · Lever</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">9</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">FO</span><span class="ui-win__who">Fourth Coffee</span><span class="ui-win__sub">Software Intern · Ashby</span><span class="ui-win__st is-you" data-st>Needs you</span><span class="ui-win__age">6</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">GR</span><span class="ui-win__who">Graphic Design</span><span class="ui-win__sub">UX Intern · iCIMS</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">10</span></li>
-                    <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">LU</span><span class="ui-win__who">Lucerne</span><span class="ui-win__sub">Finance Intern · Workday</span><span class="ui-win__st" data-st>Queued</span><span class="ui-win__age">11</span></li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div></div>
+        <div class="span-6 start-7" role="tabpanel" id="available" tabindex="0" aria-labelledby="free-today">
+          <h3>Unlimited autofill on Chrome and Firefox</h3>
+          <ul class="checks">
+            <li>Multiple resumes and saved answers</li>
+            <li>Automatic error correction</li>
+            <li>Application tracking and encrypted backups</li>
+          </ul>
+          <p class="t-small">AI drafts are optional. If you connect Gemini or Claude, your provider’s rates and limits apply.</p>
+          <div class="btn-row">
+          <a class="btn btn--primary" href="https://chromewebstore.google.com/detail/job-application-filler/pdcpciokkehhaalnlnljjfejcccpkppg"><img src="assets/icons/google-chrome.svg" width="20" height="20" alt="">Add to Chrome</a>
+          <a class="btn btn--secondary" href="https://addons.mozilla.org/en-US/firefox/addon/worktoday/"><img src="assets/icons/firefox.svg" width="20" height="20" alt="">Get for Firefox</a>
+          </div>
+        </div>
+        <div class="span-6 start-7" role="tabpanel" id="upcoming" tabindex="0" aria-labelledby="loop" hidden>
+          <div class="stack-2">
+            <h3>Job Loop</h3>
+            <p>Work through a list of openings on supported job boards. Job Loop will check for past applications and fill each form in turn for you to review.</p>
+          </div>
+          <div class="stack-2">
+            <h3>Multiple profiles</h3>
+            <p>Keep separate work histories, answers and resumes for different types of roles. Choose the right profile before you fill a form.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -501,25 +430,29 @@
           <h2 id="questions-h">Questions</h2>
           <p>Something else? Write to the workToday team.</p>
           <a class="link" href="mailto:worktodaysupport@gmail.com">Email support</a>
-          <div class="frame frame--split frame--lit" role="img" aria-label="The workToday toolbar popup: Auto-fill this page and Loop jobs on this board">
-            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:300px;--ax:max(24px, 50% - 150px);--ay:40px">
-              <div class="ui ui-panel wt-popup" aria-hidden="true">
-                <div class="wt-popup__head"><span>workToday</span><span>Profile reviewed</span></div>
-                <div class="wt-popup__stats">41 applications logged · 12 this week</div>
-                <span class="wt-popup__btn is-main">Auto-fill this page</span>
-                <span class="wt-popup__btn">Loop jobs on this board</span>
-                <span class="wt-popup__btn">Open the dashboard</span>
-              </div>
-            </div></div>
-          </div>
+          <figure>
+            <a class="shot" href="assets/screens/popup-light.png" target="_blank" rel="noopener">
+              <picture>
+                <source media="(prefers-color-scheme: dark)" srcset="assets/screens/popup-dark.png">
+                <img src="assets/screens/popup-light.png" width="1170" height="900" alt="The workToday toolbar popup with Auto-fill, a status filter and sample applications" loading="lazy">
+              </picture>
+            </a>
+            <figcaption class="shot-note">The Firefox toolbar popup with sample applications.</figcaption>
+          </figure>
         </div>
       </div>
       <div class="grid">
         <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>Do I need an API key?</h3><p>Yes, a free Google Gemini key from Google AI Studio. Settings links to it and checks the key when you paste it.</p></div>
-          <div class="faq__item"><h3>Will it submit applications without me?</h3><p>No. It stops before the final Submit unless you turn on Submit applications for me in the job loop.</p></div>
-          <div class="faq__item"><h3>Where does my resume go?</h3><p>Only to Google Gemini, under your own key. Work authorization, salary and demographic answers are never sent.</p></div>
-          <div class="faq__item"><h3>Which sites does it fill?</h3><p>Workday, Greenhouse, Lever and 30 more by name. On any other site, press Auto-fill this page in the toolbar.</p></div>
+          <div class="faq__item"><h3>Do I need an account or API key?</h3><p>No. Enter your profile manually and use autofill for free. Some employers require a separate account on their careers site.</p></div>
+          <div class="faq__item"><h3>Is there a daily limit?</h3><p>No. Standard autofill is free with no daily limit. Job Loop is still in development.</p></div>
+          <div class="faq__item"><h3>Where does my data go?</h3><p>Your browser stores your profile, resumes and application log. The job site receives the details you fill in. A workToday server matches form labels and options to profile fields without receiving your answers. <a class="link" href="https://worktoday.keikoyoter-ui.workers.dev/privacy">Read the privacy policy</a></p></div>
+          <div class="faq__item"><h3>What does optional AI do?</h3><p>Connect your own Gemini or Claude key to build a profile from a resume and draft answers. These features send resumes, profile details and job text to the provider you choose. Review drafts before using them.</p></div>
+          <div class="faq__item"><h3>Can I use different resumes?</h3><p>Yes. Save PDF, DOCX or plain text files in one profile. Choose which version to attach when you start an application. You can preview them in the dashboard.</p></div>
+          <div class="faq__item" id="sites"><h3>Which sites work with workToday?</h3><p>workToday supports over 30 systems, including Workday, Greenhouse, Lever, iCIMS, Ashby, Taleo, BrassRing and SmartRecruiters. On other sites, try Auto-fill from the toolbar. Coverage varies by form.</p></div>
+          <div class="faq__item"><h3>What if a site rejects an answer?</h3><p>For errors such as a phone number in the wrong format or an answer over the character limit, workToday tries a correction and flags it for you to check.</p></div>
+          <div class="faq__item"><h3>Will it submit applications for me?</h3><p>Standard autofill leaves the final submission to you. Review the form and click Submit on the employer’s site.</p></div>
+          <div class="faq__item"><h3>How do I know an application was sent?</h3><p>A filled application stays marked “Not submitted” until workToday detects confirmation or you mark it sent. If you receive a receipt but the log hasn’t updated, choose “Mark sent.”</p></div>
+          <div class="faq__item"><h3>Can I move my data to another device?</h3><p>Export an encrypted backup in Settings and import it on the other device. Choose the merge option to add applications and saved answers without replacing existing ones.</p></div>
         </div>
       </div>
     </div>
@@ -530,8 +463,11 @@
   <div class="wrap">
     <div class="closing__cta close--word">
       <div class="section-head--split">
-        <div><h2 id="close-h">Fill your next application from your resume</h2><p class="t-lead">Free on Chrome, Firefox coming soon. Needs a free Gemini key.</p></div>
-        <a class="btn btn--primary" href="https://chromewebstore.google.com/detail/job-application-filler/pdcpciokkehhaalnlnljjfejcccpkppg">Get the free extension<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+        <div><h2 id="close-h">Ready to stop retyping your resume?</h2><p class="t-lead">Unlimited autofill for free. No account or API key required.</p></div>
+        <div class="install-links">
+          <a class="btn btn--primary" href="https://chromewebstore.google.com/detail/job-application-filler/pdcpciokkehhaalnlnljjfejcccpkppg"><img src="assets/icons/google-chrome.svg" width="20" height="20" alt="">Add to Chrome</a>
+          <a class="btn btn--secondary" href="https://addons.mozilla.org/en-US/firefox/addon/worktoday/"><img src="assets/icons/firefox.svg" width="20" height="20" alt="">Get for Firefox</a>
+        </div>
       </div>
       <p class="close__word" aria-hidden="true">workToday</p>
     </div>
@@ -539,10 +475,10 @@
       <div class="grid">
         <div class="span-6 stack-4">
           <a class="nav__logo" href="#top">workToday</a>
-          <p class="footer__lede">A browser extension that fills job applications from your resume.</p>
+          <p class="footer__lede">Free job application autofill for Chrome and Firefox.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#dashboard">Dashboard</a></li><li><a href="#features">Features</a></li><li><a href="#loop">Job loop</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Plans</h3><ul><li><a href="#pricing">Pricing</a></li><li><a href="#questions">Questions</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#dashboard">Dashboard</a></li><li><a href="#features">Features</a></li><li><a href="#compare">Compare</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Availability</h3><ul><li><a href="#free-today">Free today</a></li><li><a href="#loop">Coming soon</a></li><li><a href="#questions">Questions</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Contact</h3><ul><li><a href="mailto:worktodaysupport@gmail.com">Email us</a></li></ul></div>
       </div>
       <div class="footer__legal">
@@ -555,7 +491,8 @@
 </footer>
 
 <nav class="actionbar" aria-label="Quick actions">
-  <a class="btn btn--primary" href="https://chromewebstore.google.com/detail/job-application-filler/pdcpciokkehhaalnlnljjfejcccpkppg">Get the free extension</a>
+  <a class="btn btn--primary" href="https://chromewebstore.google.com/detail/job-application-filler/pdcpciokkehhaalnlnljjfejcccpkppg"><img src="assets/icons/google-chrome.svg" width="20" height="20" alt="">Chrome</a>
+  <a class="btn btn--secondary" href="https://addons.mozilla.org/en-US/firefox/addon/worktoday/"><img src="assets/icons/firefox.svg" width="20" height="20" alt="">Firefox</a>
 </nav>
 
 <script>
@@ -575,6 +512,6 @@
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="assets/diagrams/mount.js"></script>
+<script type="module" src="assets/screens/view.js"></script>
 </body>
 </html>
