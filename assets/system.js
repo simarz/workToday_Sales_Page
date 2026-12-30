@@ -142,7 +142,23 @@ function tabs() {
         select(tabs[(i + d + tabs.length) % tabs.length], true);
       });
     });
-    select(tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0]);
+    const initial = tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0];
+    select(initial);
+    if (list.hasAttribute('data-link-tabs')) {
+      const openLinkedTab = hash => {
+        const tab = tabs.find(t => '#' + t.id === hash);
+        if (tab) select(tab);
+      };
+      openLinkedTab(location.hash);
+      window.addEventListener('hashchange', () => openLinkedTab(location.hash));
+      // Selecting a tab manually doesn't change the URL. A repeated anchor may have the same hash.
+      document.addEventListener('click', e => {
+        const link = e.target.closest('a[href^="#"]');
+        if (link && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+          openLinkedTab(link.hash);
+        }
+      });
+    }
     first = false;
   });
 }
